@@ -656,6 +656,7 @@ git push origin develop
 ```
 
 Once this change is on GitHub we can then create a Pull Request:
+
 1. Head over to your software repository in GitHub.
 2. Navigate to the pull requests tab.
 3. Create a new pull request by clicking the green `New pull request` button.
