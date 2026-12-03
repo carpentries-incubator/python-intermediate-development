@@ -32,8 +32,9 @@ namely, the version control system Git and code sharing platform GitHub.
 These two will enable us to track changes to our code and share it with others.
 
 You may recall that we have already made some changes to our project locally -
-we created a virtual environment in the directory called "venv"
-and exported it to the `requirements.txt` file.
+we used PDM to set up our virtual environment,
+which created the `.venv` directory
+and generated the `pdm.lock` file.
 We should now decide which of those changes we want to check in and share with others in our team.
 This is a typical software development workflow -
 you work locally on code,
@@ -137,34 +138,39 @@ Your branch is up to date with 'origin/main'.
 
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	requirements.txt
-	venv/
+	.pdm-python
+	.venv/
+	pdm.lock
 
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
 As expected,
 Git is telling us that we have some untracked files -
-`requirements.txt` and directory "venv" -
+`.pdm-python`, `pdm.lock` and the directory `.venv` -
 present in our working directory which we have not
 staged nor committed to our local repository yet.
-You do not want to commit the newly created directory "venv" and share it with others
+You do not want to commit the newly created `.venv` directory and share it with others
 because this directory is specific to your machine and setup only
 (i.e. it contains local paths to libraries on your system
 that most likely would not work on any other machine).
-You do, however, want to share `requirements.txt` with your team
-as this file can be used to replicate the virtual environment on your collaborators' systems.
+The same applies to the `.pdm-python` file,
+which records the path to the Python interpreter on your machine.
+You do, however, want to share `pdm.lock` with your team
+as this file records the exact versions of every package in our environment
+and can be used to replicate it on your collaborators' systems.
 
 To tell Git to intentionally ignore and not track certain files and directories,
 you need to specify them in the `.gitignore` text file. A common place to put this file is in the project root.
 Our project already has `.gitignore`,
 but in cases where you do not have it -
 you can simply create it yourself.
-In our case, we want to tell Git to ignore the "venv" directory
-(and ".venv" as another naming convention for directories containing virtual environments)
-and stop notifying us about it.
+In our case, we want to tell Git to ignore the `.venv` directory
+(the default location PDM uses for the project's virtual environment)
+and the `.pdm-python` file
+and stop notifying us about them.
 Edit your `.gitignore` file in your IDE
-and add a line containing "venv/" and another one containing ".venv/".
+and add a line containing ".venv/" and another one containing ".pdm-python".
 It does not matter much in this case where within the file you add these lines,
 so let us do it at the end.
 Your `.gitignore` should look something like this:
@@ -186,8 +192,8 @@ Your `.gitignore` should look something like this:
 .pytest_cache
 
 # Virtual environments
-venv/
 .venv/
+.pdm-python
 ```
 
 You may notice that we are already not tracking certain files and directories
@@ -198,7 +204,8 @@ so you can ignore multiple files that match a pattern
 
 If you run the `git status` command now,
 you will notice that Git has cleverly understood that
-you want to ignore changes to the "venv" directory so it is not warning us about it any more.
+you want to ignore changes to the ".venv" directory and the ".pdm-python" file
+so it is not warning us about them any more.
 However, it has now detected a change to `.gitignore` file that needs to be committed.
 
 ```bash
@@ -216,23 +223,23 @@ Changes not staged for commit:
 
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	requirements.txt
+	pdm.lock
 
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-To commit the changes `.gitignore` and `requirements.txt` to the local repository,
+To commit the changes `.gitignore` and `pdm.lock` to the local repository,
 we first have to add these files to staging area to prepare them for committing.
 We can do that at the same time as:
 
 ```bash
-$ git add .gitignore requirements.txt
+$ git add .gitignore pdm.lock
 ```
 
 Now we can commit them to the local repository with:
 
 ```bash
-$ git commit -m "Initial commit of requirements.txt. Ignoring virtual env. folder."
+$ git commit -m "Initial commit of pdm.lock. Ignoring virtual env. folder."
 ```
 
 Remember to use meaningful messages for your commits.

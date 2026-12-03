@@ -48,7 +48,7 @@ More details on command line prompt customisation can be found in this
 
 When accessing external services and websites
 (such as GitHub using `git` or to
-[install Python packages with `pip`](../learners/common-issues.md#connection-issues-when-installing-packages-with-pip-over-vpn-or-protected-networks---proxy-needed)),
+[install Python packages with `pdm`](../learners/common-issues.md#connection-issues-when-installing-packages-with-pdm-over-vpn-or-protected-networks---proxy-needed)),
 you may experience connection errors
 (e.g. similar to `fatal: unable to access '....': Failed connect to github.com`)
 or a connection that hangs.
@@ -158,11 +158,11 @@ The solution is to change the SSH library used by Git:
 $ git config --global core.sshCommand C:/windows/System32/OpenSSH/ssh.exe
 ```
 
-## Python, `pip`, `venv` \& Installing Packages Issues
+## Python, `pdm` \& Installing Packages Issues
 
 ### Issues With Numpy (and Potentially Other Packages) on New M1 Macs
 
-When using `numpy` package installed via `pip` on a command line on a new Apple M1 Mac,
+When installing the `numpy` package on a command line on a new Apple M1 Mac,
 you get a failed installation with the error:
 
 ```error
@@ -175,7 +175,7 @@ Numpy is a package heavily optimised for performance,
 and many parts of it are written in C and compiled for specific architectures,
 such as Intel (x86\_64, x86\_32, etc.)
 or Apple's M1 (arm64e).
-In this instance, `pip` is obtaining a version of `numpy` with the incorrect compiled binaries,
+In this instance, the package manager is obtaining a version of `numpy` with the incorrect compiled binaries,
 instead of the ones needed for Apple's M1 Mac.
 One way that was found to work was to install Numpy via the IDE into your environment instead,
 which seems able to determine the correct packages to download and install.
@@ -186,18 +186,20 @@ Python 3 installed on some Windows machines
 may not be accessible using the `python3` command from the command line,
 but works fine when invoked via the command `python`.
 
-### Connection Issues When Installing Packages With `pip` Over VPN or Protected Networks - Proxy Needed
+### Connection Issues When Installing Packages With `pdm` Over VPN or Protected Networks - Proxy Needed
 
 If you encounter issues when trying to
-install packages with `pip` over your organisational network -
+install packages with `pdm` over your organisational network -
 it may be because your may need to
 [use a proxy](https://stackoverflow.com/questions/30992717/proxy-awareness-with-pip)
 provided by your organisation.
-In order to get `pip` to use the proxy,
-you need to add an additional parameter when installing packages with `pip`:
+PDM downloads packages honouring the standard proxy environment variables,
+so in order to get `pdm` to use the proxy,
+you need to export them before installing packages:
 
 ```bash
-$ python3 -m pip install --proxy <proxy-url> <name of package>
+$ export https_proxy=<proxy-url>
+$ pdm add <name of package>
 ```
 
 To keep these settings permanently,
@@ -233,7 +235,7 @@ on Stack Overflow.
 
 ### Virtual Environments Issue `"no such option: –build-dir"`
 
-Using PyCharm to add a package to a virtual environment created from the command line using `venv`
+Using PyCharm to add a package to a virtual environment created from the command line (e.g. using `pdm` or `venv`)
 can fail with error `"no such option: –build-dir"`,
 which appears to be caused by the latest version of `pip` (20.3)
 where the flag `-build-dir` was removed but is required by PyCharm to install packages.
@@ -248,6 +250,8 @@ A workaround is to:
 
 See [the issue](https://youtrack.jetbrains.com/issue/PY-45712) for more details.
 This issue seems to only occur with older versions of PyCharm - recent versions should be fine.
+Note that virtual environments created by `pdm` do not include `pip` at all,
+so this issue and workaround do not apply to them.
 
 ### Invalid YAML Issue
 

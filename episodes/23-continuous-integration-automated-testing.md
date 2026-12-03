@@ -197,14 +197,15 @@ jobs:
       with:
         python-version: "3.11"
 
+    - name: Install PDM
+      run: python3 -m pip install pdm
+
     - name: Install Python dependencies
-      run: |
-        python3 -m pip install --upgrade pip
-        python3 -m pip install -r requirements.txt .
+      run: pdm install
 
     - name: Test with PyTest
       run: |
-        python3 -m pytest --cov=inflammation.models tests/test_models.py
+        pdm run python -m pytest --cov=inflammation.models tests/test_models.py
 ```
 
 ***Note**: be sure to create this file as `main.yml`
@@ -240,13 +241,19 @@ Each of these steps are:
   it would be interpreted as the number `3.1` which -
   although it is the same number as `3.10` -
   would be interpreted as the wrong version!
-- **Install latest version of pip, dependencies, and our inflammation package:**
-  In order to locally install our `inflammation` package
-  it is good practice to upgrade the version of pip that is present first,
-  then we use pip to install our package dependencies.
-  Notice that it is fine to omit the `--editable` flag in this case because the source code will be static and therefore we don't need this to be an "editable" install like when we are developing locally.
-  We use `run` here to run theses commands in the CI shell environment
-- **Test with PyTest:** lastly, we run `python3 -m pytest`,
+- **Install PDM:**
+  PDM is not pre-installed on GitHub's build machines,
+  so we install it with `pip`
+  (on our own machines we installed it once as part of our [setup](../learners/setup.md)).
+  We use `run` here to run this command in the CI shell environment
+- **Install the dependencies and our inflammation package:**
+  `pdm install` creates a fresh virtual environment and installs
+  the exact versions of all the packages recorded in the `pdm.lock` file we committed,
+  together with our own `inflammation` package.
+  This is a nice illustration of why lock files exist:
+  the environment on the build machine is guaranteed to be identical to the one on our own machines,
+  so a test that passes locally should pass on CI too
+- **Test with PyTest:** lastly, we run `pdm run python -m pytest`,
   with the same arguments we used manually before
 
 :::::::::::::::::::::::::::::::::::::::::  callout
@@ -380,13 +387,13 @@ jobs:
         # Here we add the reference to the python-version matrix values
         python-version: ${{ matrix.python-version }}
     # Same steps as in "Defining Our Workflow" section
+    - name: Install PDM
+      run: python3 -m pip install pdm
     - name: Install Python dependencies
-      run: |
-        python3 -m pip install --upgrade pip
-        python3 -m pip install -r requirements.txt .
+      run: pdm install
     - name: Test with PyTest
       run: |
-        python3 -m pytest --cov=inflammation.models tests/test_models.py
+        pdm run python -m pytest --cov=inflammation.models tests/test_models.py
 ```
 
 The `{{ }}` are used

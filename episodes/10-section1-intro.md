@@ -66,10 +66,10 @@ We will use the [command line](https://en.wikipedia.org/wiki/Shell_\(computing\)
 (also known as the command line shell/prompt/console)
 to run our Python code
 and interact with the version control tool Git and software sharing platform GitHub.
-We will also use command line tools
-[`venv`](https://docs.python.org/3/library/venv.html)
-and [`pip`](https://pip.pypa.io/en/stable/)
-to set up a Python virtual development environment
+We will also use the command line tool
+[`pdm`](https://pdm-project.org/)
+to set up a Python virtual development environment,
+manage our project's external dependencies,
 and isolate our software project from other Python projects we may work on.
 
 ***Note:** some Windows users experience the issue where Python hangs from Git Bash

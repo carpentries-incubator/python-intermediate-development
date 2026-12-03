@@ -248,7 +248,7 @@ it is likely that the system Python 3 already installed will satisfy the require
 of this course (the material has been tested using the standard Python distribution version 3.11
 but any [supported version](https://devguide.python.org/versions/#versions) should work).
 
-The course uses `venv` for virtual environment management and `pip` for package management.
+The course uses [`pdm`](https://pdm-project.org/) for virtual environment and package management.
 The material has not been extensively tested with other Python distributions and package managers,
 but most sections are expected to work with some modifications.
 For example, package installation and virtual environments would need to be managed differently, but Python script
@@ -301,11 +301,37 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 Press `CONTROL-D` or type `exit()` to exit the Python console.
 
-### `venv` and `pip`
+### PDM
 
-If you are using a Python 3 distribution from [Python.org](https://www.python.org/),
-`venv` and `pip` will be automatically installed for you. If not, please make sure you have these
-two tools (that correspond to your Python distribution) installed on your machine.
+[PDM](https://pdm-project.org/) is the modern Python package and project manager
+that we use throughout the course
+to create and manage our virtual environment and our project's dependencies.
+It is not included with the standard Python distribution,
+so it needs to be installed separately.
+On macOS and Linux, the [recommended installation method](https://pdm-project.org/en/latest/#recommended-installation-method)
+at the time of writing is:
+
+```bash
+$ curl -sSL https://pdm-project.org/install.sh | bash
+```
+
+(If you are on Windows, or prefer a different method,
+please follow the [PDM installation instructions](https://pdm-project.org/en/latest/#recommended-installation-method).)
+
+To test your PDM installation, type the following from the command line:
+
+```bash
+$ pdm --version
+```
+
+If your PDM installation is working you should see something like:
+
+```output
+PDM, version 2.28.2
+```
+
+If this fails, please revisit [the episode on virtual environments](../episodes/12-virtual-environments.md)
+which goes through this setup in detail.
 
 ## IDE
 

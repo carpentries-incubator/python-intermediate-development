@@ -155,7 +155,7 @@ regardless of whether the expected result is 10 or 1000.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-Run the tests again using `python -m pytest tests/test_models.py`
+Run the tests again using `pdm run python -m pytest tests/test_models.py`
 and you will note that the new test is failing,
 with an error message that does not give many clues as to what went wrong.
 
@@ -839,7 +839,7 @@ Let us re-run Pylint over our project after having added some more code to it.
 From the project root do:
 
 ```bash
-$ pylint inflammation
+$ pdm run pylint inflammation
 ```
 
 You may see something like the following in Pylint's output:
@@ -878,7 +878,7 @@ we can add the following step to our `steps` in `.github/workflows/main.yml`:
 ...
     - name: Check style with Pylint
       run: |
-        python3 -m pylint --fail-under=0 --reports=y inflammation
+        pdm run pylint --fail-under=0 --reports=y inflammation
 ...
 ```
 
@@ -913,7 +913,7 @@ which Pylint can helpfully generate for us.
 In our repository root directory:
 
 ```bash
-$ pylint --generate-rcfile > .pylintrc
+$ pdm run pylint --generate-rcfile > .pylintrc
 ```
 
 Looking at this file, you'll see it is already pre-populated.

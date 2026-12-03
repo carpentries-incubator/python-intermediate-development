@@ -11,6 +11,7 @@ You will need the following software and accounts setup to be able to follow the
 - The `curl` command line utility
 - GitHub account
 - Python 3 distribution
+- [PDM](installation-instructions.md#pdm) package and project manager
 - Integrated development environment (IDE) - PyCharm or Visual Studio Code (VS Code)
 
 Please follow the [installation instructions](installation-instructions.md) to install the above tools and

@@ -167,7 +167,7 @@ the manner in which it is loaded.
 If we run the source file directly using the Python interpreter, e.g.:
 
 ```bash
-$ python3 inflammation-analysis.py
+$ pdm run python inflammation-analysis.py
 ```
 
 then the interpreter will assign the hard-coded string `"__main__"` to the `__name__` variable:
@@ -266,7 +266,7 @@ The help for the script can be accessed using the `-h` or `--help` optional argu
 (which `argparse` includes by default):
 
 ```bash
-$ python3 inflammation-analysis.py --help
+$ pdm run python inflammation-analysis.py --help
 ```
 
 ```output

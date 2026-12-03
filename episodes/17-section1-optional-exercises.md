@@ -79,9 +79,11 @@ You can customise the command line tool or use alternatives to `bash`, such as:
 
 ## Exercise: Try out different virtual environment managers
 
-So far we have used `venv`, but there are other virtual environment managers for Python:
+So far we have used `pdm`, but there are other virtual environment and package managers for Python:
 
-- [Poetry](https://python-poetry.org/), which we will explore using in [Section 4](43-software-release.md).
+- [Poetry](https://python-poetry.org/) - a modern Python packaging tool which handles virtual environments automatically.
+- [uv](https://docs.astral.sh/uv/) - an extremely fast Python package and project manager, written in Rust.
+- [pipenv](https://pipenv.pypa.io/en/latest/) - a tool that manages the virtual environment and the project's dependencies.
 - `conda`, which is part of [Anaconda Distribution](https://www.anaconda.com/download).
 
 Anaconda is widely used in academia, but the current license does not allow use for research in most circumstances.

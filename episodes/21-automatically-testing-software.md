@@ -48,15 +48,12 @@ and help us produce code that works as expected and produces desired results.
 
 ::: callout
 
-### Activate your virtual environment
-If it is not already active, make sure to activate your virtual environment, called `venv`, 
-from the root of the software project directory:
+### Running Commands in Your Environment
 
-```bash
-$ source venv/bin/activate # Mac or Linux
-$ source venv/Scripts/activate # Windows
-(venv) $
-```
+As we saw in the episode on virtual environments,
+you do not need to activate the virtual environment at all -
+we run our Python commands with `pdm run`,
+which makes sure they are executed in the project's environment.
 :::
 
 ## What Is Software Testing?
@@ -132,14 +129,12 @@ and the columns represent successive days when inflammation was measured in pati
 Let us take a quick look at the data now from within the Python command line console.
 Change directory to the repository root
 (which should be in your home directory `~/python-intermediate-inflammation`),
-ensure you have your virtual environment activated in your command line terminal
-(particularly if opening a new one),
-and then start the Python console by invoking the Python interpreter without any parameters, e.g.:
+and then start the Python console by invoking the Python interpreter without any parameters,
+using `pdm run` so that it runs in the project's environment, e.g.:
 
 ```bash
 $ cd ~/python-intermediate-inflammation
-$ source venv/bin/activate
-$ python3
+$ pdm run python
 ```
 
 The last command will start the Python console within your shell,
@@ -452,41 +447,48 @@ for a particular project or team, so you may want to revisit it at a later date.
 
 ### Installing Pytest
 
-If you have already installed `pytest` package in your virtual environment,
+If you have already added the `pytest` package to your project,
 you can skip this step.
 Otherwise, make sure you do it - e.g. via the command line terminal:
 
 ```bash
-$ python3 -m pip install pytest
+$ pdm add --dev pytest
 ```
 
+As with Pylint in the previous section,
+we use the `--dev` flag because Pytest is a development tool
+rather than a runtime dependency of our code.
 Whether we do this via the IDE or the command line,
 the results are exactly the same:
-our virtual environment will now have the `pytest` package installed for use.
+our virtual environment will now have the `pytest` package installed for use,
+and `pyproject.toml` and `pdm.lock` record it as a development dependency.
 
 ### Running Tests
 
 Now we can run these tests using `pytest`:
 
 ```bash
-$ python3 -m pytest tests/test_models.py
+$ pdm run python -m pytest tests/test_models.py
 ```
 
-Here, we use `-m` flag of the `python3` command to invoke the `pytest` module,
+Here, `pdm run` makes sure the command is executed in the project's environment,
+we use `-m` flag of the `python` command to invoke the `pytest` module,
 and specify the `tests/test_models.py` file to run the tests in that file explicitly.
 
 :::::::::::::::::::::::::::::::::::::::::  callout
 
-## Why Run Pytest Using `python3 -m pytest` and Not `pytest`?
+## Why Run Pytest Using `python -m pytest` and Not `pytest`?
 
-`pytest` is another Python module that can be run via its own command but this is a good example
-why invoking Python modules via `python3 -m` may be better (recall the [explanation of Python interpreter's `-m` flag](12-virtual-environments.md)).
-Had we used `pytest tests/test_models.py` command directly,
+`pytest` is another Python module that can be run via its own command,
+but this is a good example of why invoking Python modules via the interpreter's `-m` flag may be better:
+`python -m pytest` runs the `pytest` module as a script
+using the same Python interpreter and packages as the rest of our project.
+Had we used `pdm run pytest tests/test_models.py` command directly,
 this would have led to a "ModuleNotFoundError: No module named 'inflammation'" error. This is
-because `pytest` command (unlike `python3 -m pytest`) does not add the current directory to its list of
+because the `pytest` command (unlike `python -m pytest`) does not add the current directory to its list of
 directories to search for modules, hence the `inflammation` subdirectory's contents are not being
 'seen' by `pytest` causing the `ModuleNotFoundError`. There are ways to work around this problem
-but `python3 -m pytest` ensures it does not happen in the first place.
+but `python -m pytest` ensures it does not happen in the first place.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -532,7 +534,7 @@ adding them to `test/test_models.py`. Here are some hints:
   and remember that these functions take a 2D array and return a 1D array
   with each element the result of analysing each *column* of the data.
 
-Once added, run all the tests again with `python -m pytest tests/test_models.py`,
+Once added, run all the tests again with `pdm run python -m pytest tests/test_models.py`,
 and you should also see your new tests pass.
 
 :::::::::::::::  solution
@@ -598,20 +600,17 @@ with `import pytest` so that we can use `pytest`'s `raises()` function.
 
 Run all your tests as before.
 
-Since we have installed `pytest` to our environment,
-we should also regenerate our `requirements.txt`:
-
-```bash
-$ python3 -m pip freeze --exclude-editable > requirements.txt
-```
+Since we used `pdm add` to install `pytest`,
+our `pyproject.toml` and `pdm.lock` files are already up to date -
+no separate "regenerate the environment file" step is needed.
 
 Finally, let us commit our new `test_models.py` file,
-`requirements.txt` file,
+`pyproject.toml` and `pdm.lock`,
 and test cases to our `test-suite` branch,
 and push this new branch and all its commits to GitHub:
 
 ```bash
-$ git add requirements.txt tests/test_models.py
+$ git add pyproject.toml pdm.lock tests/test_models.py
 $ git commit -m "Add initial test cases for daily_max() and daily_min()"
 $ git push -u origin test-suite
 ```

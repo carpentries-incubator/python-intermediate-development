@@ -35,17 +35,20 @@ First, let us ensure we are on the `style-fixes` branch once again.
 $ git switch style-fixes
 ```
 
-Pylint is just a Python package so we can install it in our virtual environment using:
+Pylint is just a Python package so we can add it to our project using PDM:
 
 ```bash
-$ python3 -m pip install pylint
+$ pdm add --dev pylint
 ```
 
-We should also update our `requirements.txt` with this new addition:
-
-```bash
-$ python3 -m pip freeze --exclude-editable > requirements.txt
-```
+Remember from the episode on IDEs,
+the `--dev` flag records Pylint as a **development dependency** -
+something we need to develop and test our project, but not to *run* it.
+PDM records it in the `[dependency-groups]` section of `pyproject.toml`,
+updates `pdm.lock` with the exact resolved version,
+and installs it into our virtual environment -
+all in one step,
+so there is no separate "export the environment" step as there was with `requirements.txt` files.
 
 Pylint is a command-line tool that can help our code in many ways:
 
@@ -90,7 +93,7 @@ Let us look at our `inflammation` package and code inside it (namely `models.py`
 From the project root do:
 
 ```bash
-$ pylint inflammation
+$ pdm run pylint inflammation
 ```
 
 You should see an output similar to the following:
@@ -116,7 +119,7 @@ There are five different types of warnings that Pylint looks for,
 and you can get a summary of them by doing:
 
 ```bash
-$ pylint --long-help
+$ pdm run pylint --long-help
 ```
 
 Near the end you'll see:
@@ -171,7 +174,7 @@ After making any changes, run Pylint again to verify you have resolved these iss
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-Make sure you commit and push `requirements.txt`
+Make sure you commit and push `pyproject.toml` and `pdm.lock`
 and any file with further code style improvements you did on to `style-fixes` branch and then
 merge all these changes into your development branch.
 
@@ -184,8 +187,8 @@ with GitHub Actions - we will come back to automated linting in the episode on
 ["Diagnosing Issues and Improving Robustness"](24-diagnosing-issues-improving-robustness.md).
 
 ```bash
-$ git add requirements.txt
-$ git commit -m "Added Pylint library"
+$ git add pyproject.toml pdm.lock
+$ git commit -m "Added Pylint as a development dependency"
 $ git push origin style-fixes
 $ git switch develop
 $ git merge style-fixes

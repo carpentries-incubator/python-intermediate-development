@@ -149,12 +149,12 @@ so that we force the code we are testing to execute in all the different ways it
 to ensure our tests have a high degree of **code coverage**.
 
 A simple way to check the code coverage for a set of tests is
-to install an additional package `pytest-cov` to our virtual environment,
-which is used by `pytest` to tell us how many statements in our code are being tested.
+to add an additional package `pytest-cov` to our project,
+which is used by `pytest` to tell us how many statements in our code are being tested:
 
 ```bash
-$ python3 -m pip install pytest-cov
-$ python3 -m pytest --cov=inflammation.models tests/test_models.py
+$ pdm add --dev pytest-cov
+$ pdm run python -m pytest --cov=inflammation.models tests/test_models.py
 ```
 
 So here, we specify the additional named argument `--cov` to `pytest`
@@ -185,7 +185,7 @@ But which statements are not being tested?
 The additional argument `--cov-report term-missing` can tell us:
 
 ```bash
-$ python3 -m pytest --cov=inflammation.models --cov-report term-missing tests/test_models.py
+$ pdm run python -m pytest --cov=inflammation.models --cov-report term-missing tests/test_models.py
 ```
 
 ```output
@@ -209,19 +209,12 @@ how often they are used,
 how complex they are,
 and importantly, the extent to which they affect our program's results.
 
-Again, we should also update our `requirements.txt` file with our latest package environment,
-which now also includes `pytest-cov`, and commit it:
+As before, `pdm add` has already updated `pyproject.toml` and `pdm.lock` for us -
+`pytest-cov` (together with its sub-dependency `coverage`) is now recorded in them.
+Let us commit these changes and push our new branch to GitHub:
 
 ```bash
-$ python3 -m pip freeze --exclude-editable > requirements.txt
-$ cat requirements.txt
-```
-
-You'll notice `pytest-cov` and `coverage` have been added.
-Let us commit this file and push our new branch to GitHub:
-
-```bash
-$ git add requirements.txt
+$ git add pyproject.toml pdm.lock
 $ git commit -m "Add coverage support"
 $ git push origin test-suite
 ```

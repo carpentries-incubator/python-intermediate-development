@@ -230,7 +230,7 @@ set a virtual environment from command line so you should do if from the IDE ins
 Note that a number of external libraries have magically appeared under the
 "Python 3.11 (python-intermediate-inflammation)" interpreter,
 including `numpy` and `matplotlib`.
-PyCharm has recognised the virtual environment we created from the command line using `venv`
+PyCharm has recognised the virtual environment PDM created for our project from the command line
 and has added these libraries effectively replicating our virtual environment in PyCharm
 (referred to as "Python 3.11 (python-intermediate-inflammation)").
 
@@ -241,21 +241,17 @@ Also note that, although the names are not the same - this is one and the same v
 
 ### VS Code
 
-As covered in the episode on virtual environments for software development, we want to create a new or activate an existing virtual environment for our project to work in.
-Since we have already created a virtual environment, we just need to activate it within a terminal environment in VS Code.
-To do so, from the top menu select `Terminal > New Terminal` to open a new command line terminal for your project, and run the following command to activate your existing virtual environment in this terminal:
-
-```bash
-source ./venv/bin/activate
-```
-
-Technically, this should set the Python interpreter to be the one contained in your virtual environment. 
-Still, it is a good idea to check and set the Python interpreter manually in VS Code to make sure things 
-are configured correctly for your project. 
+As covered in the episode on virtual environments for software development,
+PDM has created a virtual environment for our project in the `.venv` directory,
+and we want VS Code to use the Python interpreter contained in it.
+VS Code often detects a `.venv` directory at the project root automatically -
+if it does, the interpreter is already set and you can skip ahead.
+Still, it is a good idea to check and set the Python interpreter manually in VS Code to make sure things
+are configured correctly for your project.
 
 You can do that as follows:
 
-- Navigate to the location of the Python binary within the virtual environment using the file browser. The Python binary will be located in, e.g. `venv/bin/python3` within the project directory.
+- Navigate to the location of the Python binary within the virtual environment using the file browser. The Python binary will be located in, e.g. `.venv/bin/python` within the project directory.
 
 ![](fig/vscode-select-interpreter.png){alt='Select python interpreter in VS Code' .image-with-shadow width="800px"}
 
@@ -266,7 +262,6 @@ You can do that as follows:
 ![](fig/vscode-interpreter-path.png){alt='Set interpreter path in VS Code' .image-with-shadow width="800px"}
 
 If everything is setup correctly, when you select a Python file in the file explorer you should see the interpreter and virtual environment stated in the information bar at the bottom of VS Code.
-Any new terminal you open now will start with the activated virtual environment.
 
 ![](fig/vscode-interpreter-venv.png){alt='Showing interpreter status in VS Code status bar' .image-with-shadow width="800px"}
 
@@ -299,20 +294,27 @@ an alternative way of doing this and how it propagates to the command line.
 
 It may take a few minutes for PyCharm to install it.
 After it is done, the `pytest` library is added to our virtual environment.
-You can also verify this from the command line by
-listing the `venv/lib/python3.11/site-packages` subdirectory.
-Note, however, that `requirements.txt` is not updated -
-as we mentioned earlier this is something you have to do manually.
-Let us do this as an exercise.
+You can also verify this from the command line by listing the packages
+in our environment with `pdm list`.
+Note, however, that `pyproject.toml` and `pdm.lock` are not updated -
+installing a package from the IDE only changes the environment,
+it does not declare the package as a dependency of our project.
+Let us record it properly as an exercise.
 
 ### VS Code
 
-In VS Code, there is no special graphical user interface to add external dependencies for a project - 
-this is done from the terminal window as we did before (within the active virtual environment):
+In VS Code, there is no special graphical user interface to add external dependencies for a project -
+this is done from the terminal window.
+With PDM, adding a dependency installs it into our virtual environment
+and records it in `pyproject.toml` and `pdm.lock` at the same time:
 
 ```bash
-python3 -m pip install pytest
+pdm add --dev pytest
 ```
+
+Note the `--dev` flag:
+this marks `pytest` as a **development dependency**, a package that is needed to develop and test our project but not to *run* it (like `numpy` or `matplotlib`).
+Development dependencies are recorded in a separate section of `pyproject.toml`, so that people who install our code just to use it don't have to install our development tools.
 
 ![](fig/vscode-add-library.png){alt='Installing a package in VS Code' .image-with-shadow width="800px" }
 
@@ -321,87 +323,68 @@ python3 -m pip install pytest
 
 ::: challenge
 
-### Update Requirements File After Adding a New Dependency
+### Record a New Dependency
 
-Export the newly updated virtual environment into `requirements.txt` file.
+If you added `pytest` from the PyCharm interface, it is now installed in our virtual environment
+but has not been recorded as a dependency of our project.
+Use PDM to add `pytest` to our project's development dependencies,
+so that it is declared in `pyproject.toml` and recorded in `pdm.lock`.
+
+(If you already ran `pdm add --dev pytest` in VS Code, you can skip to the verification below.)
 
 :::: solution
 
-Let us verify first that the newly installed library `pytest` is appearing in our virtual environment
-but not in `requirements.txt`. First, let us check the list of installed packages:
+Let us verify first that the newly installed library `pytest` is present in our virtual environment.
+We can list the packages installed in our environment with:
 
 ```bash
-(venv) $ python3 -m pip list
+pdm list
 ```
 
 ```output
-Package         Version
-
-***
-
-contourpy       1.2.0
-cycler          0.12.1
-fonttools       4.45.0
-iniconfig       2.0.0
-kiwisolver      1.4.5
-matplotlib      3.8.2
-numpy           1.26.2
-packaging       23.2
-Pillow          10.1.0
-pip             23.0.1
-pluggy          1.3.0
-pyparsing       3.1.1
-pytest          7.4.3
-python-dateutil 2.8.2
-setuptools      67.6.1
-six             1.16.0
+╭──────────────────────────────────┬─────────┬──────────────────────────────────────────────╮
+│ name                             │ version │ location                                     │
+├──────────────────────────────────┼─────────┼──────────────────────────────────────────────┤
+│ contourpy                        │ 1.2.0   │                                              │
+│ cycler                           │ 0.12.1  │                                              │
+│ fonttools                        │ 4.45.0  │                                              │
+│ iniconfig                        │ 2.0.0   │                                              │
+│ kiwisolver                       │ 1.4.5   │                                              │
+│ matplotlib                       │ 3.8.2   │                                              │
+│ numpy                            │ 1.26.2  │                                              │
+│ packaging                        │ 23.2    │                                              │
+│ pillow                           │ 10.1.0  │                                              │
+│ pluggy                           │ 1.3.0   │                                              │
+│ pyparsing                        │ 3.1.1   │                                              │
+│ pytest                           │ 7.4.3   │                                              │
+│ python-dateutil                  │ 2.8.2   │                                              │
+│ python-intermediate-inflammation │ 0.0.0   │ -e /home/user/python-intermediate-inflammation│
+│ six                              │ 1.16.0  │                                              │
+╰──────────────────────────────────┴─────────┴──────────────────────────────────────────────╯
 ```
 
-We can see the `pytest` library appearing in the listing above. However, if we do:
+We can see the `pytest` library appearing in the listing above.
+If we look at `pyproject.toml` however, `pytest` is not declared there yet -
+adding a package from the IDE only changed the environment,
+it did not update our project's metadata.
+To record `pytest` as a development dependency of our project, run:
 
 ```bash
-(venv) $ cat requirements.txt
-
+$ pdm add --dev pytest
 ```
 
-```output
-contourpy==1.2.0
-cycler==0.12.1
-fonttools==4.45.0
-kiwisolver==1.4.5
-matplotlib==3.8.2
-numpy==1.26.2
-packaging==23.2
-Pillow==10.1.0
-pyparsing==3.1.1
-python-dateutil==2.8.2
-six==1.16.0
+Now `pyproject.toml` contains a section like:
+
+```toml
+[dependency-groups]
+dev = [
+    "pytest>=7.4.3",
+]
 ```
 
-`pytest` is missing from `requirements.txt`. To add it, we need to update the file by repeating the command:
-
-```bash
-(venv) $ python3 -m pip freeze --exclude-editable > requirements.txt
-```
-
-`pytest` is now present in `requirements.txt`:
-
-```output
-contourpy==1.2.0
-cycler==0.12.1
-fonttools==4.45.0
-iniconfig==2.0.0
-kiwisolver==1.4.5
-matplotlib==3.8.2
-numpy==1.26.2
-packaging==23.2
-Pillow==10.1.0
-pluggy==1.3.0
-pyparsing==3.1.1
-pytest==7.4.3
-python-dateutil==2.8.2
-six==1.16.0
-```
+and `pdm.lock` records the exact resolved version of `pytest`
+(together with any of its sub-dependencies) in our environment.
+You can inspect the changes with `git diff pyproject.toml pdm.lock`.
 
 ::::
 
@@ -722,7 +705,7 @@ The new terminal window will open at the bottom of the IDE window (or could be o
 the script will be run inside it and the result will be displayed as:
 
 ```output
-/Users/alex/work/python-intermediate-inflammation/venv/bin/python /Users/alex/work/python-intermediate-inflammation/inflammation-analysis.py
+/Users/alex/work/python-intermediate-inflammation/.venv/bin/python /Users/alex/work/python-intermediate-inflammation/inflammation-analysis.py
 usage: inflammation-analysis.py [-h] infiles [infiles ...]
 inflammation-analysis.py: error: the following arguments are required: infiles
 
@@ -745,6 +728,6 @@ Checkout [this optional exercise](17-section1-optional-exercises.md) to try out 
 :::::::::::::::::::::::::::::::::::::::: keypoints
 
 - An IDE is an application that provides a comprehensive set of facilities for software development, including syntax highlighting, code search and completion, version control, testing and debugging.
-- IDEs like PyCharm and VS Code recognise virtual environments configured from the command line using `venv` and `pip`.
+- IDEs like PyCharm and VS Code recognise the virtual environment PDM creates for our project, so the interpreter you configure in the IDE is the same one used from the command line.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::

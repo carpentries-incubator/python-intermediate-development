@@ -79,10 +79,10 @@ For more information, see SQLAlchemy's [ORM tutorial](https://docs.sqlalchemy.or
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-Our first step is to install SQLAlchemy, then we can create our first **mapping**.
+Our first step is to add SQLAlchemy to our project, then we can create our first **mapping**.
 
 ```bash
-$ python3 -m pip install sqlalchemy
+$ pdm add sqlalchemy
 ```
 
 A mapping is the core component of an ORM -

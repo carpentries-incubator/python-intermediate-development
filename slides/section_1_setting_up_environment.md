@@ -19,7 +19,7 @@ jupyter:
 <!-- #region slideshow={"slide_type": "notes"} -->
 ## Setup
 
-- As participants arrive, ask them about the installation of required software: Bash, Git, a GitHub account, Python with pip and venv
+- As participants arrive, ask them about the installation of required software: Bash, Git, a GitHub account, Python and PDM
 - Concurrently, send the link for the collaborative notes document and get them to sign the attendance list
 - If you are recording the session, notify participants you will be doing so, and start recording
   - Breakout rooms are not recorded
@@ -79,7 +79,7 @@ What you will be able to do at the end that should help your work:
 
 - Python
 - Integrated Development Environment: PyCharm or VS Code
-- `pip` and `venv`
+- `pdm`
 - GitHub
 <!-- #endregion -->
 
@@ -142,7 +142,7 @@ There are five main sections of the course, each roughly to be covered in one of
 - the overall objective for this section is to get set up with the _tools_ for collaborative code development, and of course there are lots of decisions to make
 - the recommendations are opinionated but backed by experience
 
-1. Command Line & Virtual Development Environment: use command line to run our code and then the Python tools `venv` and `pip` to manage dependencies and isolate our project
+1. Command Line & Virtual Development Environment: use command line to run our code and then the Python tool `pdm` to manage dependencies and isolate our project
 2. Integrated Development Environment (IDE): course content supports **PyCharm** directly, but there is now additional material to support use of **VSCode**
   - Show the "Extras" tab of the course material website and the VSCode information under that
 3. GitHub and Git development workflows
@@ -261,10 +261,11 @@ By Soroush Khanlou, https://khanlou.com/2014/03/model-view-whatever/
 
 <!-- #region slideshow={"slide_type": "notes"} -->
 - Switch to terminal and the directory of the example project at its initial commit
-  - Make sure you do not have a virtual environment activated, and preferably no numpy or matplotlib in your system python installation. If you do, create a fresh virtual environment that does not have these packages.
-- Try to run the analysis script from the command line: `python3 inflammation-analysis.py`
-  - If you are in a clean Python installation, this should throw a `ModuleNotFoundError` which proves we have some external dependencies that are not installed and we need to get through a package manager
-  - Depending on what learners have in their `PYTHONPATH` and site packages for their current default environment, they may or may not have success with this command
+  - Make sure you have PDM available on your machine (`pdm --version`) and preferably no numpy or matplotlib in your system python installation.
+- Set up the project's environment: `pdm install`
+  - PDM creates the `.venv` virtual environment for us and generates the `pdm.lock` file
+- Try to run the analysis script from the command line: `pdm run python inflammation-analysis.py data/inflammation-01.csv`
+  - Our project does not declare any external dependencies yet, so this should throw a `ModuleNotFoundError` which proves we have some external dependencies that are not installed and we need to add them
   - Take a look at the top of the views file to see the other dependencies: `head inflammation/views.py`
 - Before jumping to install matplotlib and numpy, it is worth a thought about other projects we might be currently be working on or in the future
   - what if they have a requirement for a different version of numpy or matplotlib? or a different python version? how are you going to share your project with collaborators and make sure they have the correct dependencies?
@@ -276,16 +277,16 @@ By Soroush Khanlou, https://khanlou.com/2014/03/model-view-whatever/
 <!-- #region slideshow={"slide_type": "subslide"} -->
 ### Tools for Dependency Management
 
-- For creating and managing virtual environments: `venv`
-- For installing dependencies in those environments: `pip`
+- For creating and managing our virtual environment and installing dependencies in it: `pdm`
 <!-- #endregion -->
 
 <!-- #region slideshow={"slide_type": "notes"} -->
-- `venv` comes standard in `Python 3.3+` and is the main advantage for its use
-  - however, important thing to note with `venv` is that you can only ever use the system version of python with it (e.g. if you have Python 3.8 on your system, you can only ever create an virtual environment with Python 3.8). Most of the time this is not a problem, but if you are in dire need of a particular Python version, then there are other tools that can do that job (next slide).
-  - Another consequence is that if there is an update of your system installation then your virtual environment will stop working, and you will need to get rid of it and create a new one (more on that later)
-- `pip` stands for "Pip Installs Packages" and it queries the Python Package Index (PyPI) to install dependencies
-  - it is ubiquitous and compatible with all Python distributions
+- `pdm` (Python Development Master) is a modern Python package and dependency manager supporting the latest PEP standards
+  - it is a **project manager**: it looks after the virtual environment (by convention in `.venv` in the project root), the packages installed into it, and the metadata describing our project in `pyproject.toml` - all through a single command line tool
+  - you don't have to remember which environment is active or which packages you installed by hand - PDM keeps track of everything for us
+  - it can also download and install specific versions of Python for us, which is handy when a project needs a Python version that is not available through our operating system
+- like `pip`, it queries the Python Package Index (PyPI) to install dependencies
+  - it is the tool we will use for all dependency management in this course
 <!-- #endregion -->
 
 <!-- #region slideshow={"slide_type": "subslide"} -->
@@ -303,7 +304,7 @@ By Soroush Khanlou, https://khanlou.com/2014/03/model-view-whatever/
 <!-- #endregion -->
 
 <!-- #region slideshow={"slide_type": "subslide"} -->
-### Breakout Exercise: Creating a `venv` Environment
+### Breakout Exercise: Setting Up Our Environment with PDM
 
 Read through and follow along until the end of the episode page.
 <!-- #endregion -->
@@ -315,36 +316,28 @@ Read through and follow along until the end of the episode page.
   1. Did everyone get the error when trying to run the `inflammation-analysis.py` script?
   1. Consider running some quizzes (i.e. formative assessment). Question suggestions:
      - Which statements are true?
-       1. Virtual environments created by `venv` are a completely new and distinct entire Python installation (i.e. the interpreter, standard library, and third party dependencies all installed in an isolated folder)
+       1. Virtual environments created by PDM are a completely new and distinct entire Python installation (i.e. the interpreter, standard library, and third party dependencies all installed in an isolated folder)
        1. Virtual environments help keep dependencies required by different projects separate
-       1. A `requirements.txt` file is used by `venv` as a list of the dependencies that it will install
-       1. `pip` is a tool to download and install Python packages in whatever your current environment is
+       1. A `pdm.lock` file records the exact versions of every package the environment should contain
+       1. `pdm add` records a dependency in `pyproject.toml`, updates the lock file and installs the package into the environment
        1. all of the above
        1. a and c
-       1. b and d (correct answer)
-  1. A comment about exporting/importing an environment
-      - I think there are actually two scenarios here:
-      1. If you are providing a python application (i.e. building and deploying something) or doing a project that is a scientific analysis, then it is fine to pin your dependencies as detailed here in a `requirements.txt`
-      2. If you are providing a reusable library (i.e. one that might be called from someone else's code or another library) then pinning can be overly restrictive and cause issues for package managers, and it is considered bad practice to pin your dependencies like this
-        - Instead, you should specify loose dependency requirements in the `install_requires=[...]` metadata of `setup.py`. A full setup.py project is outside the scope of this course, but there are many good resources on this.
-        - There are some links in the shared document that discuss this further
-        - <https://packaging.python.org/en/latest/discussions/install-requires-vs-requirements/>
-        - <https://caremad.io/posts/2013/07/setup-vs-requirement/>
-        - and if you want a template for Python projects that keeps `requirements.txt` and `install_requires` synced: <https://github.com/ukaea/scientific-python-cookiecutter>
-      - In general, I would recommend against pinning unless necessary
+       1. b, c and d (correct answer)
+  1. A comment about the two levels of dependency specification
+      - there are actually two files to keep in mind:
+      1. `pyproject.toml` says what our project is *compatible with* - it is usually best to specify loose (minimum) version constraints here
+      2. `pdm.lock` says what we are *currently using* - the exact resolved versions, which we commit so that collaborators (and CI) get an identical environment
+      - if you are providing a reusable library (i.e. one that might be called from someone else's code or another library) then pinning exact versions in `pyproject.toml` can be overly restrictive and cause issues for package managers: users may add other libraries that also have their own requirements, and a mutually compatible set of dependencies needs to be found
+      - if someone is directly running our code as an application, then the strict lock file means they have a better chance of getting a working version on their system - a win for reproducibility
+      - In general, we let PDM manage both files for us and only pin versions when we have a specific reason to
 <!-- #endregion -->
 
 <!-- #region slideshow={"slide_type": "subslide"} -->
 ### Need to recreate your virtual environment?
 
 ```bash
-rm -r venv/
-python3 -m venv venv
-source venv/bin/activate
-pip install <your_dependencies> 
-# or
-pip install -r requirements.txt --editable . # great reason to have this file
-
+rm -rf .venv/
+pdm install   # recreates the environment from pdm.lock, installing the exact recorded versions
 ```
 <!-- #endregion -->
 
