@@ -329,8 +329,8 @@ testable and maintainable. This is particularly useful for:
 
 * Data processing and analysis 
 (for example, using [Python Pandas library](https://pandas.pydata.org/) for data manipulation where most of functions appear pure)
-* Doing simulations (? needs more explanation)
-* Translating data from one format to another (? an example would be good)
+* Calculating the next state of a simulation from the current state and its parameters.
+* Converting a row of CSV text to a list of values without changing the original row.
 
 ## Programming Paradigms
 
